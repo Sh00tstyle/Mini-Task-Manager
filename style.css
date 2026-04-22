@@ -11,6 +11,16 @@ button {
     padding: 8px 12px;
 }
 
+button.delete {
+    padding: 4px 4px;
+    margin-left: 10px;
+}
+
 li {
     margin-top: 10px;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: gray;
 }
