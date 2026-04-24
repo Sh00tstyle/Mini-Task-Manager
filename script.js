@@ -3,7 +3,13 @@ const input = document.getElementById("taskInput");
 const list = document.getElementById("taskList");
 const temp = document.getElementById("taskTemplate");
 
+const dataStorageID = "data";
 let data = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+    readFromFile();
+    render();
+});
 
 button.addEventListener("click", submit);
 
@@ -51,6 +57,7 @@ function addTaskItem(taskText) {
     if (taskText === "" || getIndexByText(taskText) >= 0) return;
 
     data.push({completed: false, text: taskText});
+    saveToFile();
 }
 
 function removeTaskItem(taskText) {
@@ -59,6 +66,7 @@ function removeTaskItem(taskText) {
     if (taskIndex < 0) return;
 
     data.splice(taskIndex, 1);
+    saveToFile();
 }
 
 function toggleCompleted(taskText) {
@@ -67,6 +75,7 @@ function toggleCompleted(taskText) {
     if (taskIndex < 0) return;
 
     data[taskIndex].completed = !data[taskIndex].completed;
+    saveToFile();
 }
 
 function resetInput() {
@@ -88,5 +97,36 @@ function render() {
             listItem.classList.add("completed");
 
         list.appendChild(listItem);
+    }
+}
+
+function saveToFile() {
+    const jsonText = JSON.stringify(data);
+
+    localStorage.setItem(dataStorageID, jsonText);
+}
+
+function readFromFile() {
+    const jsonText = localStorage.getItem(dataStorageID);
+
+    if (!jsonText) return;
+
+    try {
+        data = JSON.parse(jsonText);
+
+        if(!Array.isArray(data)) {
+            data = [];
+            return;
+        }
+
+        data = data.filter(item => 
+            item !== null &&
+            typeof item === 'object' &&
+            typeof item.text === 'string' &&
+            typeof item.completed === 'boolean'
+        );
+    }
+    catch {
+        data = [];
     }
 }
