@@ -1,6 +1,7 @@
 const button = document.getElementById("addTaskBtn");
 const input = document.getElementById("taskInput");
 const list = document.getElementById("taskList");
+const counter = document.getElementById("taskCounter");
 const temp = document.getElementById("taskTemplate");
 
 const dataStorageID = "data";
@@ -8,6 +9,7 @@ let data = [];
 
 document.addEventListener("DOMContentLoaded", () => {
     readFromFile();
+    detectButtonState();
     render();
 });
 
@@ -19,6 +21,8 @@ input.addEventListener("keydown", (event) => {
         submit();
     }
 });
+
+input.addEventListener("input", detectButtonState);
 
 list.addEventListener("click", (event) => {
     const listItem = event.target.closest("li");
@@ -40,7 +44,17 @@ list.addEventListener("click", (event) => {
 function submit() {
     addTaskItem(input.value.trim());
     resetInput();
+    detectButtonState();
     render();
+}
+
+function detectButtonState() {
+    if (input.value.trim() === "") {
+        button.disabled = true;
+    }
+    else {
+        button.disabled = false;
+    }
 }
 
 function getIndexByText(taskText) {
@@ -98,6 +112,8 @@ function render() {
 
         list.appendChild(listItem);
     }
+
+    counter.textContent = data.length;
 }
 
 function saveToFile() {
@@ -119,6 +135,7 @@ function readFromFile() {
             return;
         }
 
+        // Returns all objects in the array that meet the filter conditions (validation)
         data = data.filter(item => 
             item !== null &&
             typeof item === 'object' &&
